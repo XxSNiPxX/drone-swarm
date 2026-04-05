@@ -1,0 +1,6 @@
+/home/snip/Projects/hackathons/files(3)/drone-swarm/target/debug/build/tashi-vertex-ae717b12783042e1/out/build/CMakeFiles/edit_cache.dir
+/home/snip/Projects/hackathons/files(3)/drone-swarm/target/debug/build/tashi-vertex-ae717b12783042e1/out/build/CMakeFiles/rebuild_cache.dir
+/home/snip/Projects/hackathons/files(3)/drone-swarm/target/debug/build/tashi-vertex-ae717b12783042e1/out/build/CMakeFiles/list_install_components.dir
+/home/snip/Projects/hackathons/files(3)/drone-swarm/target/debug/build/tashi-vertex-ae717b12783042e1/out/build/CMakeFiles/install.dir
+/home/snip/Projects/hackathons/files(3)/drone-swarm/target/debug/build/tashi-vertex-ae717b12783042e1/out/build/CMakeFiles/install/local.dir
+/home/snip/Projects/hackathons/files(3)/drone-swarm/target/debug/build/tashi-vertex-ae717b12783042e1/out/build/CMakeFiles/install/strip.dir

@@ -1,0 +1,9 @@
+running: cd "/home/snip/Projects/hackathons/files(3)/drone-swarm/target/debug/build/tashi-vertex-ae717b12783042e1/out/build" && CMAKE_PREFIX_PATH="" LC_ALL="C" "cmake" "/home/snip/.cargo/git/checkouts/tashi-vertex-rs-2b69749ca4c000fa/33ecba9/" "-B" "/home/snip/Projects/hackathons/files(3)/drone-swarm/target/debug/build/tashi-vertex-ae717b12783042e1/out/build" "-DCMAKE_INSTALL_PREFIX=/home/snip/Projects/hackathons/files(3)/drone-swarm/target/debug/build/tashi-vertex-ae717b12783042e1/out" "-DCMAKE_C_FLAGS= -ffunction-sections -fdata-sections -fPIC -m64 -w" "-DCMAKE_C_COMPILER=/usr/bin/cc" "-DCMAKE_CXX_FLAGS= -ffunction-sections -fdata-sections -fPIC -m64 -w" "-DCMAKE_CXX_COMPILER=/usr/bin/c++" "-DCMAKE_ASM_FLAGS= -ffunction-sections -fdata-sections -fPIC -m64 -w" "-DCMAKE_ASM_COMPILER=/usr/bin/cc" "-DCMAKE_BUILD_TYPE=Debug"
+CMake Warning:
+  Manually-specified variables were not used by the project:
+
+    CMAKE_ASM_COMPILER
+    CMAKE_ASM_FLAGS
+
+
+running: cd "/home/snip/Projects/hackathons/files(3)/drone-swarm/target/debug/build/tashi-vertex-ae717b12783042e1/out/build" && LC_ALL="C" MAKEFLAGS="-j --jobserver-fds=8,10 --jobserver-auth=8,10" "cmake" "--build" "/home/snip/Projects/hackathons/files(3)/drone-swarm/target/debug/build/tashi-vertex-ae717b12783042e1/out/build" "--target" "install" "--config" "Debug"
