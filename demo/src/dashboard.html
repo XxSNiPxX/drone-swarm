@@ -1,0 +1,1324 @@
+<!doctype html>
+<html lang="en">
+    <head>
+        <meta charset="utf-8" />
+        <meta name="viewport" content="width=device-width,initial-scale=1" />
+        <title>Drone Swarm</title>
+        <style>
+            * {
+                margin: 0;
+                padding: 0;
+                box-sizing: border-box;
+            }
+            body {
+                background: #0d1117;
+                color: #c9d1d9;
+                font-family:
+                    -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+                font-size: 13px;
+                overflow: hidden;
+                height: 100vh;
+            }
+            .hdr {
+                height: 40px;
+                padding: 0 16px;
+                border-bottom: 1px solid #21262d;
+                background: #161b22;
+                display: flex;
+                align-items: center;
+                gap: 12px;
+            }
+            .hdr h1 {
+                font-size: 15px;
+                color: #58a6ff;
+                font-weight: 600;
+            }
+            .badge {
+                padding: 1px 8px;
+                border-radius: 10px;
+                font-size: 10px;
+                font-weight: 600;
+            }
+            .bg {
+                background: #1a4731;
+                color: #3fb950;
+                border: 1px solid #3fb95033;
+            }
+            .by {
+                background: #341d00;
+                color: #d29922;
+                border: 1px solid #d2992233;
+            }
+            .tabs {
+                height: 36px;
+                display: flex;
+                border-bottom: 1px solid #21262d;
+                background: #161b22;
+            }
+            .tab {
+                padding: 0 20px;
+                cursor: pointer;
+                color: #6e7681;
+                border-bottom: 2px solid transparent;
+                font-size: 12px;
+                font-weight: 500;
+                display: flex;
+                align-items: center;
+                gap: 6px;
+            }
+            .tab:hover {
+                color: #c9d1d9;
+            }
+            .tab.active {
+                color: #58a6ff;
+                border-color: #58a6ff;
+            }
+            .tbadge {
+                background: #21262d;
+                border-radius: 8px;
+                padding: 0 5px;
+                font-size: 9px;
+                font-weight: 700;
+                min-width: 16px;
+                text-align: center;
+            }
+            .tab.active .tbadge {
+                background: #1c3a5e;
+                color: #79c0ff;
+            }
+            #consensus-banner {
+                display: none;
+                height: 26px;
+                line-height: 26px;
+                padding: 0 16px;
+                background: #341d00;
+                color: #d29922;
+                font-size: 11px;
+                text-align: center;
+            }
+            .page {
+                display: none;
+                height: calc(100vh - 76px);
+            }
+            .page.active {
+                display: grid;
+            }
+            #page-debug.active {
+                display: block;
+                overflow-y: auto;
+            }
+            .swarm-page {
+                grid-template-columns: 1fr 300px;
+                grid-template-rows: 1fr 160px;
+            }
+            .canvas-wrap {
+                padding: 10px;
+                overflow: hidden;
+            }
+            #cv {
+                display: block;
+                width: 100%;
+                height: auto;
+                aspect-ratio: 600/400;
+                border: 1px solid #21262d;
+                border-radius: 6px;
+                background: #0a0c10;
+            }
+            .sidebar {
+                border-left: 1px solid #21262d;
+                display: flex;
+                flex-direction: column;
+                overflow: hidden;
+            }
+            .cmds {
+                padding: 7px 9px;
+                border-bottom: 1px solid #21262d;
+                display: flex;
+                gap: 5px;
+                flex-wrap: wrap;
+            }
+            .cb {
+                background: #21262d;
+                border: 1px solid #30363d;
+                color: #c9d1d9;
+                padding: 4px 11px;
+                border-radius: 5px;
+                cursor: pointer;
+                font-size: 11px;
+            }
+            .cb:hover {
+                background: #30363d;
+            }
+            .ci {
+                flex: 1;
+                min-width: 60px;
+                background: #0d1117;
+                border: 1px solid #30363d;
+                color: #c9d1d9;
+                padding: 4px 7px;
+                border-radius: 5px;
+                font-size: 11px;
+            }
+            .ci:focus {
+                outline: none;
+                border-color: #388bfd;
+            }
+            .drone-list {
+                flex: 1;
+                overflow-y: auto;
+                padding: 2px 6px;
+            }
+            .dc {
+                display: flex;
+                align-items: center;
+                gap: 5px;
+                padding: 3px 5px;
+                border-radius: 4px;
+                cursor: pointer;
+                border: 1px solid transparent;
+                font-size: 11px;
+            }
+            .dc:hover {
+                background: #161b22;
+            }
+            .dc.sel {
+                background: #1c2333;
+                border-color: #30363d;
+            }
+            .dot {
+                width: 8px;
+                height: 8px;
+                border-radius: 50%;
+                flex-shrink: 0;
+            }
+            .dot-alive {
+                background: #3fb950;
+                box-shadow: 0 0 3px #3fb950;
+            }
+            .dot-stale {
+                background: #d29922;
+                box-shadow: 0 0 3px #d29922;
+            }
+            .dot-dead {
+                background: #6e7681;
+            }
+            .dot-start {
+                background: #388bfd;
+                box-shadow: 0 0 3px #388bfd;
+            }
+            .did {
+                color: #484f58;
+                width: 18px;
+                text-align: right;
+                font-size: 10px;
+                font-family: monospace;
+            }
+            .drole {
+                flex: 1;
+                color: #c9d1d9;
+            }
+            .dstatus {
+                font-size: 9px;
+                padding: 1px 4px;
+                border-radius: 3px;
+                font-weight: 600;
+            }
+            .ds-ready {
+                background: #0d2a1a;
+                color: #3fb950;
+            }
+            .ds-dead {
+                background: #2a0d0d;
+                color: #f85149;
+            }
+            .ds-stale {
+                background: #2a1d00;
+                color: #d29922;
+            }
+            .ds-starting {
+                background: #0d1a2a;
+                color: #388bfd;
+            }
+            .dab {
+                background: transparent;
+                border: 1px solid #30363d;
+                color: #6e7681;
+                padding: 1px 5px;
+                border-radius: 3px;
+                cursor: pointer;
+                font-size: 9px;
+            }
+            .dab:hover {
+                background: #21262d;
+            }
+            .dab:disabled {
+                opacity: 0.3;
+                cursor: default;
+            }
+            .bk {
+                border-color: #f8514955;
+                color: #f85149;
+            }
+            .br {
+                border-color: #3fb95055;
+                color: #3fb950;
+            }
+            .spin {
+                display: inline-block;
+                width: 8px;
+                height: 8px;
+                border: 1.5px solid #30363d;
+                border-top-color: #58a6ff;
+                border-radius: 50%;
+                animation: sp 0.6s linear infinite;
+                vertical-align: middle;
+            }
+            @keyframes sp {
+                to {
+                    transform: rotate(360deg);
+                }
+            }
+            .log-pane {
+                grid-column: 1/3;
+                border-top: 1px solid #21262d;
+                overflow-y: auto;
+                padding: 4px 10px;
+                background: #01040a;
+                font-family: "SF Mono", Consolas, monospace;
+                font-size: 10px;
+                line-height: 1.55;
+            }
+            .ll {
+                white-space: nowrap;
+                overflow: hidden;
+                text-overflow: ellipsis;
+            }
+            .lh {
+                color: #3fb950;
+            }
+            .lc {
+                color: #58a6ff;
+            }
+            .ls {
+                color: #f85149;
+            }
+            .lr {
+                color: #d29922;
+            }
+            .lk {
+                color: #f85149;
+            }
+            .lR {
+                color: #a371f7;
+            }
+            .ld {
+                color: #484f58;
+            }
+            .net-page {
+                grid-template-columns: 1fr 340px;
+            }
+            .wire-panel {
+                display: flex;
+                flex-direction: column;
+                overflow: hidden;
+                background: #01040a;
+            }
+            .wf-bar {
+                padding: 5px 8px;
+                border-bottom: 1px solid #21262d;
+                display: flex;
+                gap: 4px;
+                flex-wrap: wrap;
+                background: #0d1117;
+            }
+            .fb {
+                background: #21262d;
+                border: 1px solid #30363d;
+                color: #6e7681;
+                padding: 1px 7px;
+                border-radius: 4px;
+                cursor: pointer;
+                font-size: 9px;
+            }
+            .fb.active {
+                color: #58a6ff;
+                border-color: #388bfd55;
+            }
+            #wl {
+                flex: 1;
+                overflow-y: auto;
+                padding: 4px 6px;
+                font-family: "SF Mono", Consolas, monospace;
+                font-size: 10px;
+                line-height: 1.55;
+            }
+            .wm {
+                padding: 2px 4px;
+                border-radius: 2px;
+                margin-bottom: 1px;
+                white-space: nowrap;
+                overflow: hidden;
+                text-overflow: ellipsis;
+            }
+            .wm-tx {
+                background: #0a1e12;
+                border-left: 2px solid #3fb950;
+            }
+            .wm-rx {
+                background: #0a1221;
+                border-left: 2px solid #388bfd;
+            }
+            .wm-local {
+                background: #120a1e;
+                border-left: 2px solid #a371f7;
+            }
+            .wm-event {
+                background: #1e1200;
+                border-left: 2px solid #d29922;
+            }
+            .inspector {
+                border-left: 1px solid #21262d;
+                padding: 10px;
+                overflow-y: auto;
+            }
+            .insp-hdr {
+                font-size: 9px;
+                text-transform: uppercase;
+                color: #6e7681;
+                margin-bottom: 4px;
+                letter-spacing: 0.6px;
+                font-weight: 600;
+            }
+            .irow {
+                display: flex;
+                justify-content: space-between;
+                padding: 2px 0;
+                font-size: 10px;
+                border-bottom: 1px solid #0d1117;
+            }
+            .ik {
+                color: #6e7681;
+            }
+            .iv {
+                font-family: "SF Mono", Consolas, monospace;
+                color: #c9d1d9;
+            }
+            .iv-p {
+                color: #58a6ff;
+            }
+            .iv-v {
+                color: #3fb950;
+            }
+            .iv-f {
+                color: #d29922;
+            }
+            .iv-bad {
+                color: #f85149;
+            }
+            .sel-drone {
+                background: #0d1117;
+                border: 1px solid #30363d;
+                color: #c9d1d9;
+                padding: 4px 7px;
+                border-radius: 5px;
+                font-size: 11px;
+                width: 100%;
+                margin-bottom: 8px;
+            }
+            .events-page {
+                grid-template-columns: 1fr 280px;
+            }
+            .ev-left {
+                display: flex;
+                flex-direction: column;
+                overflow: hidden;
+                background: #01040a;
+            }
+            .ev-fbar {
+                padding: 5px 10px;
+                border-bottom: 1px solid #21262d;
+                display: flex;
+                gap: 4px;
+                flex-wrap: wrap;
+                background: #0d1117;
+            }
+            .efl {
+                padding: 2px 9px;
+                border-radius: 10px;
+                cursor: pointer;
+                font-size: 9px;
+                font-weight: 600;
+                display: flex;
+                align-items: center;
+                gap: 4px;
+                border: 1px solid #30363d;
+                color: #6e7681;
+            }
+            .efl.active {
+                border-color: #388bfd55;
+                color: #58a6ff;
+                background: #0d1b2a;
+            }
+            .efl .ec {
+                font-size: 8px;
+                background: #21262d;
+                border-radius: 6px;
+                padding: 0 4px;
+                min-width: 14px;
+                text-align: center;
+            }
+            .efl.active .ec {
+                background: #1c3a5e;
+                color: #79c0ff;
+            }
+            #ev-list {
+                flex: 1;
+                overflow-y: auto;
+                font-family: "SF Mono", Consolas, monospace;
+                font-size: 10px;
+            }
+            .ev-row {
+                display: flex;
+                align-items: baseline;
+                gap: 7px;
+                padding: 3px 8px;
+                border-bottom: 1px solid #0b0e13;
+            }
+            .ev-ts {
+                color: #3d444d;
+                font-size: 9px;
+                width: 58px;
+            }
+            .ev-tag {
+                font-size: 8px;
+                padding: 1px 5px;
+                border-radius: 3px;
+                font-weight: 700;
+                width: 64px;
+                text-align: center;
+            }
+            .ev-did {
+                color: #6e7681;
+                width: 44px;
+            }
+            .ev-msg {
+                color: #8b949e;
+                overflow: hidden;
+                text-overflow: ellipsis;
+                white-space: nowrap;
+                flex: 1;
+            }
+            .et-Stale {
+                background: #2a0d0d;
+                color: #f85149;
+            }
+            .et-Recovery {
+                background: #0d2a1a;
+                color: #3fb950;
+            }
+            .et-Kill {
+                background: #3a0d0d;
+                color: #ff7b72;
+            }
+            .et-Restart {
+                background: #1a0d2a;
+                color: #d2a8ff;
+            }
+            .et-Command {
+                background: #0d1a2a;
+                color: #79c0ff;
+            }
+            .et-RoleChange {
+                background: #2a1d00;
+                color: #e3b341;
+            }
+            .ev-right {
+                border-left: 1px solid #21262d;
+                padding: 10px;
+                overflow-y: auto;
+                display: flex;
+                flex-direction: column;
+                gap: 8px;
+            }
+            .stat-card {
+                background: #161b22;
+                border: 1px solid #21262d;
+                border-radius: 5px;
+                padding: 8px;
+            }
+            .stat-card h4 {
+                font-size: 9px;
+                text-transform: uppercase;
+                color: #6e7681;
+                letter-spacing: 0.5px;
+                margin-bottom: 5px;
+                font-weight: 600;
+            }
+            .stat-row {
+                display: flex;
+                justify-content: space-between;
+                padding: 1px 0;
+                font-size: 10px;
+            }
+            .stat-lbl {
+                color: #6e7681;
+            }
+            .stat-val {
+                font-family: monospace;
+                font-weight: 700;
+            }
+            .chart-lbl {
+                font-size: 8px;
+                color: #6e7681;
+                margin-bottom: 2px;
+            }
+            .dbg-grid {
+                padding: 10px;
+                display: grid;
+                grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+                gap: 8px;
+            }
+            .dbg-card {
+                background: #161b22;
+                border: 1px solid #21262d;
+                border-left-width: 3px;
+                border-radius: 5px;
+                padding: 9px;
+                font-size: 10px;
+            }
+            .dbg-card-hdr {
+                display: flex;
+                align-items: center;
+                justify-content: space-between;
+                margin-bottom: 5px;
+            }
+            .dbg-title {
+                font-size: 12px;
+                font-weight: 600;
+            }
+            .dbg-row {
+                color: #6e7681;
+                margin: 1px 0;
+                display: flex;
+                justify-content: space-between;
+            }
+            .dbg-row span {
+                font-family: monospace;
+                color: #c9d1d9;
+            }
+            .dbg-graphs {
+                margin-top: 7px;
+                display: grid;
+                grid-template-columns: 1fr 1fr;
+                gap: 5px;
+            }
+            .dbg-graph-lbl {
+                font-size: 8px;
+                color: #6e7681;
+                margin-bottom: 2px;
+            }
+            .warmup {
+                margin: 10px;
+                background: #161b22;
+                border: 1px solid #21262d;
+                border-radius: 5px;
+                padding: 9px 12px;
+            }
+            .warmup h3 {
+                font-size: 9px;
+                text-transform: uppercase;
+                color: #d29922;
+                letter-spacing: 0.5px;
+                margin-bottom: 5px;
+                font-weight: 600;
+            }
+            .wup-row {
+                line-height: 1.9;
+                font-size: 11px;
+            }
+        </style>
+    </head>
+    <body>
+        <div class="hdr">
+            <h1>&#9652; Drone Swarm</h1>
+            <span class="badge bg" id="ha">0/0</span>
+            <span class="badge by" id="hr">0 ready</span>
+            <span style="flex: 1"></span>
+            <span style="color: #484f58; font-size: 10px">Tashi Vertex</span>
+        </div>
+        <div class="tabs">
+            <div class="tab active" onclick="showTab('swarm')">Swarm</div>
+            <div class="tab" onclick="showTab('network')">Network</div>
+            <div class="tab" onclick="showTab('events')">
+                Events <span class="tbadge" id="ev-tab-n">0</span>
+            </div>
+            <div class="tab" onclick="showTab('debug')">Debug</div>
+        </div>
+        <div id="consensus-banner">
+            &#9888; Waiting for consensus (10-30s)...
+        </div>
+
+        <!-- SWARM -->
+        <div class="page swarm-page active" id="page-swarm">
+            <div class="canvas-wrap">
+                <canvas id="cv" width="600" height="400"></canvas>
+            </div>
+            <div class="sidebar">
+                <div class="cmds">
+                    <button class="cb" onclick="sc('circle 120')">
+                        Circle
+                    </button>
+                    <button class="cb" onclick="sc('split 3')">Split 3</button>
+                    <button class="cb" onclick="sc('merge')">Merge</button>
+                    <button class="cb" onclick="sc('flock')">Flock</button>
+                    <button class="cb" onclick="sc('spread 2')">Spread</button>
+                    <input
+                        class="ci"
+                        id="cc"
+                        placeholder="cmd..."
+                        onkeydown="if (event.key === 'Enter') sc(this.value);"
+                    />
+                </div>
+                <div class="drone-list" id="dl"></div>
+            </div>
+            <div class="log-pane" id="lg"></div>
+        </div>
+
+        <!-- NETWORK -->
+        <div class="page net-page" id="page-network">
+            <div class="wire-panel">
+                <div class="wf-bar" id="wf"></div>
+                <div id="wl"></div>
+            </div>
+            <div class="inspector">
+                <div class="insp-hdr">Node inspector</div>
+                <select
+                    class="sel-drone"
+                    id="sel"
+                    onchange="selNode(this.value)"
+                ></select>
+                <div id="insp"></div>
+                <div class="insp-hdr" style="margin-top: 10px">Speed</div>
+                <div id="g-spd"></div>
+                <div class="insp-hdr" style="margin-top: 8px">Collisions</div>
+                <div id="g-coll"></div>
+                <div class="insp-hdr" style="margin-top: 8px">Neighbors</div>
+                <div id="g-neigh"></div>
+                <div class="insp-hdr" style="margin-top: 10px">Fleet peers</div>
+                <div id="insp-peers"></div>
+            </div>
+        </div>
+
+        <!-- EVENTS -->
+        <div class="page events-page" id="page-events">
+            <div class="ev-left">
+                <div class="ev-fbar" id="ev-fbar"></div>
+                <div id="ev-list"></div>
+            </div>
+            <div class="ev-right">
+                <div class="stat-card">
+                    <h4>Event counts</h4>
+                    <div id="ev-counts"></div>
+                </div>
+                <div class="stat-card">
+                    <h4>Stales per drone</h4>
+                    <div id="chart-stale"></div>
+                </div>
+                <div class="stat-card">
+                    <h4>Fleet collisions (120 samples)</h4>
+                    <div class="chart-lbl">Sum across all alive drones</div>
+                    <div id="chart-coll"></div>
+                </div>
+                <div class="stat-card">
+                    <h4>Fleet neighbors (120 samples)</h4>
+                    <div class="chart-lbl">Total within 35u</div>
+                    <div id="chart-neigh"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- DEBUG -->
+        <div class="page" id="page-debug">
+            <div class="warmup" id="warmup"></div>
+            <div class="dbg-grid" id="dbg-grid"></div>
+        </div>
+
+        <script>
+            const W = 600,
+                H = 400;
+            let drones = [],
+                selId = 0,
+                wireFilter = "all",
+                pendingOps = new Set();
+            let speedH = {},
+                collH = {},
+                neighH = {},
+                totalCollH = [],
+                totalNeighH = [];
+            let wireTypes = new Set(),
+                events = [],
+                evFilter = "all";
+            let evCounts = {
+                Stale: 0,
+                Recovery: 0,
+                Kill: 0,
+                Restart: 0,
+                Command: 0,
+                RoleChange: 0,
+            };
+            let stalePerDrone = {};
+            const EV_TYPES = [
+                "Stale",
+                "Recovery",
+                "Kill",
+                "Restart",
+                "Command",
+                "RoleChange",
+            ];
+            const EV_C = {
+                Stale: "#f85149",
+                Recovery: "#3fb950",
+                Kill: "#ff7b72",
+                Restart: "#d2a8ff",
+                Command: "#79c0ff",
+                RoleChange: "#e3b341",
+            };
+            const PAL = [
+                "#3fb950",
+                "#58a6ff",
+                "#d29922",
+                "#f85149",
+                "#a371f7",
+                "#f0883e",
+                "#39d353",
+                "#4ac26b",
+            ];
+
+            // ── Canvas ───────────────────────────────────────
+            const cv = document.getElementById("cv"),
+                cx = cv.getContext("2d");
+            function draw() {
+                cx.clearRect(0, 0, W, H);
+                cx.fillStyle = "#0a0c10";
+                cx.fillRect(0, 0, W, H);
+                cx.strokeStyle = "#12161d";
+                cx.lineWidth = 0.5;
+                for (let x = 0; x <= W; x += 50) {
+                    cx.beginPath();
+                    cx.moveTo(x, 0);
+                    cx.lineTo(x, H);
+                    cx.stroke();
+                }
+                for (let y = 0; y <= H; y += 50) {
+                    cx.beginPath();
+                    cx.moveTo(0, y);
+                    cx.lineTo(W, y);
+                    cx.stroke();
+                }
+                for (const d of drones) {
+                    if (!d.alive) continue;
+                    const col = PAL[d.group % PAL.length];
+                    if (d.id === selId) {
+                        cx.beginPath();
+                        cx.arc(d.x, d.y, 11, 0, Math.PI * 2);
+                        cx.strokeStyle = "#ffffff22";
+                        cx.lineWidth = 1.5;
+                        cx.stroke();
+                    }
+                    cx.beginPath();
+                    cx.arc(d.x, d.y, 6, 0, Math.PI * 2);
+                    cx.fillStyle = col;
+                    cx.fill();
+                    cx.beginPath();
+                    cx.arc(d.x, d.y, 6, 0, Math.PI * 2);
+                    cx.strokeStyle = "rgba(0,0,0,.4)";
+                    cx.lineWidth = 0.8;
+                    cx.stroke();
+                    cx.fillStyle = "#6e7681";
+                    cx.font = "8px monospace";
+                    cx.textAlign = "left";
+                    cx.textBaseline = "middle";
+                    cx.fillText(d.id, d.x + 9, d.y);
+                }
+                cx.textAlign = "left";
+                cx.textBaseline = "alphabetic";
+                requestAnimationFrame(draw);
+            }
+            draw();
+
+            // ── Charts ───────────────────────────────────────
+            function lineChart(data, w, h, col) {
+                if (!data || data.length < 2)
+                    return `<svg width="${w}" height="${h}"><text x="3" y="${h / 2 + 3}" fill="#3d444d" font-size="8">no data</text></svg>`;
+                const max = Math.max(...data, 1);
+                const pts = data
+                    .map(
+                        (v, i) =>
+                            `${Math.round((i / (data.length - 1)) * w)},${Math.round(h - 2 - (v / max) * (h - 4))}`,
+                    )
+                    .join(" ");
+                const gid = "g" + ((Math.random() * 1e6) | 0);
+                return `<svg width="${w}" height="${h}"><defs><linearGradient id="${gid}" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="${col}" stop-opacity=".2"/><stop offset="100%" stop-color="${col}" stop-opacity="0"/></linearGradient></defs><polygon points="${pts} ${w},${h - 1} 0,${h - 1}" fill="url(#${gid})"/><polyline points="${pts}" fill="none" stroke="${col}" stroke-width="1.2" stroke-linejoin="round"/><text x="${w - 2}" y="8" text-anchor="end" fill="${col}66" font-size="7">${max.toFixed(2)}</text></svg>`;
+            }
+            function barChart(labels, vals, w, h, col) {
+                if (!labels.length)
+                    return `<svg width="${w}" height="${h}"><text x="3" y="${h / 2 + 3}" fill="#3d444d" font-size="8">no data</text></svg>`;
+                const max = Math.max(...vals, 1);
+                const bw = Math.max(3, Math.floor(w / labels.length) - 2);
+                return `<svg width="${w}" height="${h}"><line x1="0" y1="${h - 14}" x2="${w}" y2="${h - 14}" stroke="#21262d" stroke-width=".5"/>${labels
+                    .map((l, i) => {
+                        const bh = Math.round(
+                            ((vals[i] || 0) / max) * (h - 14),
+                        );
+                        const x = Math.round(
+                            (i / labels.length) * w +
+                                (w / labels.length - bw) / 2,
+                        );
+                        return `<rect x="${x}" y="${h - 14 - bh}" width="${bw}" height="${bh}" fill="${col}" rx="1"/><text x="${x + bw / 2}" y="${h - 2}" text-anchor="middle" fill="#484f58" font-size="7">${l}</text>`;
+                    })
+                    .join("")}</svg>`;
+            }
+
+            // ── Tracking ─────────────────────────────────────
+            function track(d) {
+                const push = (a, v) => {
+                    a.push(v);
+                    if (a.length > 120) a.shift();
+                };
+                if (!speedH[d.id]) speedH[d.id] = [];
+                if (!collH[d.id]) collH[d.id] = [];
+                if (!neighH[d.id]) neighH[d.id] = [];
+                push(speedH[d.id], d.speed);
+                push(collH[d.id], d.collisions);
+                push(neighH[d.id], d.neighbors);
+            }
+            function trackFleet(ds) {
+                totalCollH.push(
+                    ds.reduce((s, d) => s + (d.alive ? d.collisions : 0), 0),
+                );
+                totalNeighH.push(
+                    ds.reduce((s, d) => s + (d.alive ? d.neighbors : 0), 0),
+                );
+                if (totalCollH.length > 120) totalCollH.shift();
+                if (totalNeighH.length > 120) totalNeighH.shift();
+            }
+
+            // ── Events ───────────────────────────────────────
+            function addEvt(type, id, msg) {
+                events.push({ type, id, msg, ts: Date.now() });
+                if (events.length > 1000) events.shift();
+                evCounts[type] = (evCounts[type] || 0) + 1;
+                if (type === "Stale")
+                    stalePerDrone[id] = (stalePerDrone[id] || 0) + 1;
+                document.getElementById("ev-tab-n").textContent = events.length;
+            }
+            function rebuildEvList() {
+                const el = document.getElementById("ev-list");
+                el.innerHTML = "";
+                (evFilter === "all"
+                    ? events
+                    : events.filter((e) => e.type === evFilter)
+                )
+                    .slice(-200)
+                    .reverse()
+                    .forEach((ev) => {
+                        const t = new Date(ev.ts).toTimeString().slice(0, 8);
+                        el.innerHTML += `<div class="ev-row"><span class="ev-ts">${t}</span><span class="ev-tag et-${ev.type}">${ev.type}</span><span class="ev-did">D${ev.id}</span><span class="ev-msg">${ev.msg.replace(/\[.*?\]\s*/, "")}</span></div>`;
+                    });
+            }
+            function renderEvFbar() {
+                document.getElementById("ev-fbar").innerHTML =
+                    `<span class="efl ${evFilter === "all" ? "active" : ""}" onclick="setEvF('all')">All <span class="ec">${events.length}</span></span>` +
+                    EV_TYPES.map(
+                        (t) =>
+                            `<span class="efl ${evFilter === t ? "active" : ""}" onclick="setEvF('${t}')">${t} <span class="ec">${evCounts[t] || 0}</span></span>`,
+                    ).join("");
+            }
+            function setEvF(f) {
+                evFilter = f;
+                renderEvFbar();
+                rebuildEvList();
+            }
+            function updateEvStats() {
+                document.getElementById("ev-counts").innerHTML = EV_TYPES.map(
+                    (t) =>
+                        `<div class="stat-row"><span class="stat-lbl">${t}</span><span class="stat-val" style="color:${EV_C[t]}">${evCounts[t] || 0}</span></div>`,
+                ).join("");
+                const n = drones.length || 1;
+                document.getElementById("chart-stale").innerHTML = barChart(
+                    Array.from({ length: n }, (_, i) => i),
+                    Array.from({ length: n }, (_, i) => stalePerDrone[i] || 0),
+                    248,
+                    54,
+                    "#f85149",
+                );
+                document.getElementById("chart-coll").innerHTML = lineChart(
+                    totalCollH,
+                    248,
+                    46,
+                    "#f85149",
+                );
+                document.getElementById("chart-neigh").innerHTML = lineChart(
+                    totalNeighH,
+                    248,
+                    46,
+                    "#58a6ff",
+                );
+            }
+
+            // ── Drone list ───────────────────────────────────
+            function renderDL() {
+                document.getElementById("dl").innerHTML = drones
+                    .map((d) => {
+                        const dc = d.alive
+                            ? d.status === "stale"
+                                ? "dot-stale"
+                                : "dot-alive"
+                            : d.status === "starting"
+                              ? "dot-start"
+                              : "dot-dead";
+                        const sel = d.id === selId ? "sel" : "";
+                        const btn = d.alive
+                            ? pendingOps.has("k" + d.id)
+                                ? `<button class="dab" disabled><span class="spin"></span></button>`
+                                : `<button class="dab bk" onclick="event.stopPropagation();killD(${d.id})">kill</button>`
+                            : pendingOps.has("r" + d.id)
+                              ? `<button class="dab" disabled><span class="spin"></span></button>`
+                              : `<button class="dab br" onclick="event.stopPropagation();restartD(${d.id})">restart</button>`;
+                        return `<div class="dc ${sel}" onclick="pickDrone(${d.id})"><span class="dot ${dc}"></span><span class="did">${d.id}</span><span class="drole">${d.role || "-"}</span><span class="dstatus ds-${d.status || "starting"}">${d.status}</span><div style="display:flex;gap:3px">${btn}</div></div>`;
+                    })
+                    .join("");
+                const alive = drones.filter((d) => d.alive).length,
+                    ready = drones.filter((d) => d.status === "ready").length;
+                document.getElementById("ha").textContent =
+                    `${alive}/${drones.length}`;
+                document.getElementById("ha").className =
+                    `badge ${alive === drones.length ? "bg" : "by"}`;
+                document.getElementById("hr").textContent = `${ready} ready`;
+            }
+
+            // ── Inspector ────────────────────────────────────
+            function renderInspector() {
+                const d = drones.find((x) => x.id === selId);
+                if (!d) return;
+                document.getElementById("insp").innerHTML = `
+    <div class="irow"><span class="ik">Position</span><span class="iv iv-p">(${d.x.toFixed(1)},${d.y.toFixed(1)})</span></div>
+    <div class="irow"><span class="ik">Velocity</span><span class="iv iv-v">(${d.vx.toFixed(2)},${d.vy.toFixed(2)})</span></div>
+    <div class="irow"><span class="ik">Speed</span><span class="iv iv-v">${d.speed.toFixed(2)}</span></div>
+    <div class="irow"><span class="ik">Force</span><span class="iv iv-f">(${d.fx.toFixed(3)},${d.fy.toFixed(3)})</span></div>
+    <div class="irow"><span class="ik">Group/Role</span><span class="iv">${d.group} / ${d.role || "-"}</span></div>
+    <div class="irow"><span class="ik">Status</span><span class="iv">${d.status}</span></div>
+    <div class="irow"><span class="ik">Step</span><span class="iv">${d.step}</span></div>
+    <div class="irow"><span class="ik">Collisions</span><span class="iv ${d.collisions ? "iv-bad" : ""}">${d.collisions}</span></div>
+    <div class="irow"><span class="ik">Neighbors (&lt;35u)</span><span class="iv">${d.neighbors}</span></div>`;
+                document.getElementById("g-spd").innerHTML = lineChart(
+                    speedH[selId] || [],
+                    308,
+                    38,
+                    "#58a6ff",
+                );
+                document.getElementById("g-coll").innerHTML = lineChart(
+                    collH[selId] || [],
+                    308,
+                    38,
+                    "#f85149",
+                );
+                document.getElementById("g-neigh").innerHTML = lineChart(
+                    neighH[selId] || [],
+                    308,
+                    38,
+                    "#d29922",
+                );
+                document.getElementById("insp-peers").innerHTML = drones
+                    .filter((p) => p.id !== selId)
+                    .map((p) => {
+                        const c =
+                            p.status === "ready"
+                                ? "#3fb950"
+                                : p.status === "stale"
+                                  ? "#d29922"
+                                  : p.alive
+                                    ? "#484f58"
+                                    : "#f85149";
+                        return `<div style="display:flex;gap:5px;font-size:10px;padding:2px 0;border-bottom:1px solid #0d1117"><span style="color:${c}">&#9679;</span><span style="flex:1"><b>D${p.id}</b> ${p.role || "?"} &mdash; <span style="color:${c}">${p.status}</span></span><span style="color:#484f58">${Math.hypot(p.x - d.x, p.y - d.y).toFixed(0)}u</span></div>`;
+                    })
+                    .join("");
+            }
+            function pickDrone(id) {
+                selId = id;
+                renderDL();
+                renderInspector();
+                document.getElementById("sel").value = id;
+            }
+            function selNode(v) {
+                selId = parseInt(v);
+                renderDL();
+                renderInspector();
+            }
+
+            // ── Debug ────────────────────────────────────────
+            function renderDebug() {
+                document.getElementById("dbg-grid").innerHTML = drones
+                    .map((d) => {
+                        const bc = d.alive
+                            ? d.step > 0
+                                ? "#238636"
+                                : "#9e6a03"
+                            : "#da3633";
+                        return `<div class="dbg-card" style="border-left-color:${bc}"><div class="dbg-card-hdr"><span class="dbg-title">Drone ${d.id}</span><span style="color:${d.alive ? "#3fb950" : "#f85149"};font-size:10px;font-weight:600">${d.alive ? "ALIVE" : "DEAD"}</span></div><div class="dbg-row">Consensus<span style="color:${d.step > 0 ? "#3fb950" : "#f85149"}">${d.step > 0 ? "step " + d.step : "none"}</span></div><div class="dbg-row">Port<span>:${9000 + d.id}</span></div><div class="dbg-row">Role/Group<span>${d.role || "?"} / ${d.group}</span></div><div class="dbg-row">Status<span>${d.status}</span></div><div class="dbg-row">Pos<span>(${d.x.toFixed(1)},${d.y.toFixed(1)})</span></div><div class="dbg-row">Speed<span>${d.speed.toFixed(2)}</span></div><div class="dbg-row">Collisions<span style="color:${d.collisions ? "#f85149" : "#3fb950"}">${d.collisions}</span></div><div class="dbg-row">Neighbors<span>${d.neighbors}</span></div><div class="dbg-graphs"><div><div class="dbg-graph-lbl">Collisions</div>${lineChart(collH[d.id] || [], 128, 34, "#f85149")}</div><div><div class="dbg-graph-lbl">Neighbors</div>${lineChart(neighH[d.id] || [], 128, 34, "#58a6ff")}</div></div></div>`;
+                    })
+                    .join("");
+                const anyC = drones.some((d) => d.step > 0),
+                    anyR = drones.some((d) => d.status === "ready"),
+                    multi =
+                        drones.filter((d) => d.status === "ready").length >= 2,
+                    anyD = drones.some((d) => !d.alive),
+                    anyRec = evCounts.Recovery > 0;
+                document.getElementById("warmup").innerHTML =
+                    `<h3>Warmup checklist</h3><div class="wup-row">${anyC ? "&#10003;" : "&#9744;"} Consensus running</div><div class="wup-row">${anyC ? "&#10003;" : "&#9744;"} Heartbeats active</div><div class="wup-row">${anyR ? "&#10003;" : "&#9744;"} At least 1 drone ready</div><div class="wup-row">${multi ? "&#10003;" : "&#9744;"} 2+ drones synchronized</div><div class="wup-row">${anyD ? "&#10003;" : "&#9744;"} Stale detection tested</div><div class="wup-row">${anyRec ? "&#10003;" : "&#9744;"} Recovery tested</div>`;
+                document.getElementById("consensus-banner").style.display =
+                    !anyC && drones.some((d) => d.alive) ? "block" : "none";
+            }
+
+            // ── Wire ─────────────────────────────────────────
+            function addWire(w) {
+                wireTypes.add(w.msg_type);
+                renderWireFilters();
+                if (wireFilter !== "all" && w.msg_type !== wireFilter) return;
+                const el = document.getElementById("wl");
+                const cls =
+                    w.dir === "tx"
+                        ? "wm-tx"
+                        : w.dir === "rx"
+                          ? "wm-rx"
+                          : w.dir === "local"
+                            ? "wm-local"
+                            : "wm-event";
+                const arrow =
+                    w.dir === "tx"
+                        ? "&#8593;"
+                        : w.dir === "rx"
+                          ? "&#8595;"
+                          : "&#8226;";
+                el.innerHTML += `<div class="wm ${cls}"><b>${arrow}[${w.id}]</b> <span style="color:#58a6ff">${w.msg_type}</span> <span style="color:#484f58">${w.payload.length > 85 ? w.payload.slice(0, 85) + "..." : w.payload}</span></div>`;
+                if (el.children.length > 200) el.removeChild(el.firstChild);
+                el.scrollTop = el.scrollHeight;
+            }
+            function renderWireFilters() {
+                let h = `<span class="fb ${wireFilter === "all" ? "active" : ""}" onclick="setWF('all')">all</span>`;
+                for (const t of wireTypes)
+                    h += `<span class="fb ${wireFilter === t ? "active" : ""}" onclick="setWF('${t}')">${t}</span>`;
+                document.getElementById("wf").innerHTML = h;
+            }
+            function setWF(f) {
+                wireFilter = f;
+                renderWireFilters();
+                document.getElementById("wl").innerHTML = "";
+            }
+
+            // ── Log ──────────────────────────────────────────
+            function addLog(m) {
+                const el = document.getElementById("lg");
+                let c = "ld";
+                if (m.includes("HELLO") || m.includes("READY")) c = "lh";
+                else if (m.includes("[CMD]")) c = "lc";
+                else if (m.includes("STALE")) c = "ls";
+                else if (m.includes("RECOVERY")) c = "lr";
+                else if (m.includes("KILLED")) c = "lk";
+                else if (m.includes("RESTART") || m.includes("SPAWN")) c = "lR";
+                el.innerHTML += `<div class="ll ${c}">${m}</div>`;
+                if (el.children.length > 300) el.removeChild(el.firstChild);
+                el.scrollTop = el.scrollHeight;
+            }
+
+            // ── Tabs ─────────────────────────────────────────
+            const TABS = ["swarm", "network", "events", "debug"];
+            function showTab(t) {
+                document
+                    .querySelectorAll(".tab")
+                    .forEach((e, i) =>
+                        e.classList.toggle("active", TABS[i] === t),
+                    );
+                document
+                    .querySelectorAll(".page")
+                    .forEach((e) => e.classList.remove("active"));
+                document.getElementById("page-" + t).classList.add("active");
+                if (t === "events") {
+                    renderEvFbar();
+                    rebuildEvList();
+                    updateEvStats();
+                }
+                if (t === "debug") renderDebug();
+                if (t === "network") renderInspector();
+            }
+
+            // ── Kill/Restart ─────────────────────────────────
+            function sc(c) {
+                if (!c) return;
+                fetch("/cmd", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({ cmd: c }),
+                });
+                document.getElementById("cc").value = "";
+            }
+            async function killD(id) {
+                if (pendingOps.has("k" + id)) return;
+                const d = drones.find((x) => x.id === id);
+                if (d) {
+                    d.alive = false;
+                    d.status = "dead";
+                }
+                pendingOps.add("k" + id);
+                renderDL();
+                try {
+                    await fetch("/kill/" + id, { method: "POST" });
+                } catch (e) {}
+                pendingOps.delete("k" + id);
+                renderDL();
+            }
+            async function restartD(id) {
+                if (pendingOps.has("r" + id)) return;
+                const d = drones.find((x) => x.id === id);
+                if (d) d.status = "starting";
+                pendingOps.add("r" + id);
+                renderDL();
+                try {
+                    await fetch("/restart/" + id, { method: "POST" });
+                } catch (e) {}
+                pendingOps.delete("r" + id);
+                renderDL();
+            }
+
+            // ── SSE ──────────────────────────────────────────
+            function parseId(m) {
+                const r = m.match(/drone[^\d]*(\d+)/i) || m.match(/\[(\d+)\]/);
+                return r ? parseInt(r[1]) : 0;
+            }
+            const es = new EventSource("/events");
+            es.onmessage = (e) => {
+                try {
+                    const d = JSON.parse(e.data);
+                    if (d.type === "state") {
+                        drones = d.drones;
+                        drones.forEach((dr) => {
+                            track(dr);
+                            if (!dr.alive && pendingOps.has("k" + dr.id))
+                                pendingOps.delete("k" + dr.id);
+                            if (dr.alive && pendingOps.has("r" + dr.id))
+                                pendingOps.delete("r" + dr.id);
+                        });
+                        trackFleet(drones);
+                        renderDL();
+                        if (
+                            document
+                                .getElementById("page-network")
+                                .classList.contains("active")
+                        )
+                            renderInspector();
+                        if (
+                            document
+                                .getElementById("page-debug")
+                                .classList.contains("active")
+                        )
+                            renderDebug();
+                        if (
+                            document
+                                .getElementById("page-events")
+                                .classList.contains("active")
+                        )
+                            updateEvStats();
+                        if (!document.getElementById("sel").children.length)
+                            initSel();
+                    } else if (d.type === "log") {
+                        const m = d.msg;
+                        addLog(m);
+                        if (m.includes("[STALE]")) {
+                            addEvt("Stale", parseId(m), m);
+                            addWire({
+                                id: parseId(m),
+                                dir: "event",
+                                msg_type: "Stale",
+                                payload: m,
+                                ts: Date.now(),
+                            });
+                        } else if (m.includes("[RECOVERY]")) {
+                            addEvt("Recovery", parseId(m), m);
+                            addWire({
+                                id: parseId(m),
+                                dir: "event",
+                                msg_type: "Recovery",
+                                payload: m,
+                                ts: Date.now(),
+                            });
+                        } else if (m.includes("[KILLED]")) {
+                            addEvt("Kill", parseId(m), m);
+                            addWire({
+                                id: parseId(m),
+                                dir: "event",
+                                msg_type: "Kill",
+                                payload: m,
+                                ts: Date.now(),
+                            });
+                        } else if (m.includes("[RESTART]")) {
+                            addEvt("Restart", parseId(m), m);
+                            addWire({
+                                id: parseId(m),
+                                dir: "event",
+                                msg_type: "Restart",
+                                payload: m,
+                                ts: Date.now(),
+                            });
+                        } else if (m.includes("[CMD]")) {
+                            addEvt("Command", 0, m);
+                            addWire({
+                                id: 0,
+                                dir: "event",
+                                msg_type: "Cmd",
+                                payload: m,
+                                ts: Date.now(),
+                            });
+                        } else if (m.includes("ROLE"))
+                            addEvt("RoleChange", parseId(m), m);
+                    } else if (d.type === "wire") {
+                        addWire(d.msg);
+                    }
+                } catch (x) {}
+            };
+            es.onerror = () => {
+                setTimeout(() => location.reload(), 4000);
+            };
+
+            function initSel() {
+                if (!drones.length) return;
+                const el = document.getElementById("sel");
+                el.innerHTML = drones
+                    .map(
+                        (d) => `<option value="${d.id}">Drone ${d.id}</option>`,
+                    )
+                    .join("");
+                el.value = selId;
+            }
+            fetch("/state")
+                .then((r) => r.json())
+                .then((ds) => {
+                    drones = ds;
+                    renderDL();
+                    initSel();
+                    renderInspector();
+                    renderDebug();
+                });
+            fetch("/logs")
+                .then((r) => r.json())
+                .then((ls) => {
+                    for (const m of ls) addLog(m);
+                });
+            fetch("/wire")
+                .then((r) => r.json())
+                .then((ws) => {
+                    for (const w of ws) addWire(w);
+                });
+            renderEvFbar();
+        </script>
+    </body>
+</html>

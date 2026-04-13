@@ -1,0 +1,29 @@
+{
+  "nodes": [
+    {
+      "bind": "127.0.0.1:9000",
+      "secret": "3d1RiRMXUVbKEQm7WCoKNJvg2QtSAmrdQYiCDmWJuQzZMm8LjrqvNo6kJVVZ32h5AV1Hwk",
+      "pubkey": "aSq9DsNNvGhYxYyqA9wd2eduEAZ5AXWgJTbTFLTY6UCiEJWdQMjbrrxX27o4rztP7mJ3w2UAzAmqyoB2drLqEPAb64KxAYok2xy4dziJKSGghGDvCecFAbGvrf8A"
+    },
+    {
+      "bind": "127.0.0.1:9001",
+      "secret": "3d1RiRMXUVPEc4adx4FrdbBPrfF2oApWP6T3WqoC1gb4y5aKmZkdGjadQqSsqTaA5u6vrr",
+      "pubkey": "aSq9DsNNvGhYxYyqA9wd2eduEAZ5AXWgJTbTG8fGecZ21fUbidCLnq5TLyXVbJif4jSu1WsbFn8LZdy11dddD3svDg9Z695uwYTA1tfPKi1ozXywHFMjDSguThXZ"
+    },
+    {
+      "bind": "127.0.0.1:9002",
+      "secret": "3d1RiRMXUUjWdwDwFh4CJhWfHf9aqZ6y99p8gg63dyTNnGHTXrhhnzWr5ZfWAY3JdNmxV4",
+      "pubkey": "aSq9DsNNvGhYxYyqA9wd2eduEAZ5AXWgJTbTFZFHyHr3fjNzaACD2tmEaZuoLAq2k7Dbce466RhibvGVM8kmKwiiS9LbC2AfCyUS6s26SZNYU4HiyM2QWMJavcbC"
+    },
+    {
+      "bind": "127.0.0.1:9003",
+      "secret": "3d1RiRMXUVUmMZ1tf36DQs9iouVYfCx5YgVE65asBnfpEx4xjkN6118twtUfgXXbviiHhY",
+      "pubkey": "aSq9DsNNvGhYxYyqA9wd2eduEAZ5AXWgJTbTJ7Xz2P6W7maprMJgwhKWV82LbEYaxJcR5PYsz3z2pLdjcdCEMExSb7F5gGxdHuJY8Yqu7S1cxdyHwnBXNyu97Ec5"
+    },
+    {
+      "bind": "127.0.0.1:9004",
+      "secret": "3d1RiRMXUVvLH6qmLbfd9Vj8Gb6RXDNCdheEpjj4u4s1yvxUmXt2sYjfsSNxsTxRtQjAsG",
+      "pubkey": "aSq9DsNNvGhYxYyqA9wd2eduEAZ5AXWgJTbTHve3EKG9T5Q28JVcUSPzUNS1AePgW9JwqAJjg5bRnGkBBH4ToMoBXujTwCpaBxM1cFa3Khp9g27CaxcjMqi5qTNH"
+    }
+  ]
+}
